@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Что мне интереснее? — профориентационный тест</title>
+<style>
+  :root{
+    --bg:#f6f9ff; --card:#ffffff; --ink:#1e2430;
+    --muted:#5b6472; --line:#e3e9f2;
+    --accent:#4f6ef7; --accent2:#7c5cfc; --accent3:#22d3a8;
+    --radius:20px; --shadow:0 10px 30px rgba(30,36,48,.06);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;background:linear-gradient(160deg,#f6f9ff 0%,#eef3fb 100%);color:var(--ink);min-height:100vh}
+  .wrap{max-width:720px;margin:0 auto;padding:20px 16px 80px}
+  header{text-align:center;padding:24px 0 10px}
+  .badge{display:inline-block;background:#e8eefe;color:var(--accent);font-weight:700;font-size:13px;letter-spacing:.4px;padding:6px 14px;border-radius:999px}
+  h1{font-size:clamp(26px,5vw,40px);line-height:1.15;margin:14px 0 8px;letter-spacing:-.3px}
+  .sub{color:var(--muted);font-size:clamp(15px,2.4vw,18px);max-width:560px;margin:0 auto}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px 20px}
+  .qnum{font-weight:800;font-size:13px;letter-spacing:.5px;color:var(--accent2);margin:0 0 10px}
+  .qtext{font-size:clamp(18px,3vw,22px);line-height:1.35;font-weight:700;margin:0 0 20px}
+  .answers{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+  .opt{flex:1;min-width:0;border:2px solid var(--line);background:#fbfcfe;border-radius:14px;padding:14px 12px;text-align:left;cursor:pointer;transition:.15s;color:var(--ink)}
+  .opt .letter{display:block;font-weight:800;font-size:15px;color:var(--accent);margin-bottom:4px}
+  .opt .body{font-size:14px;line-height:1.3;color:var(--ink)}
+  .opt:hover{border-color:var(--accent);transform:translateY(-1px)}
+  .opt.selected{border-color:var(--accent2);background:#f1f4fe;box-shadow:0 0 0 3px rgba(124,92,252,.18)}
+  .nav{display:flex;gap:12px;align-items:center}
+  .btn{border:none;border-radius:14px;padding:14px 20px;font-size:16px;font-weight:700;cursor:pointer;transition:.15s;color:#fff;flex:1}
+  .btn-back{background:#e9eef7;color:var(--ink)}
+  .btn-next{background:linear-gradient(135deg,var(--accent),var(--accent2))}
+  .btn:active{transform:scale(.97)}
+  .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  .progress{margin-top:16px;height:6px;background:var(--line);border-radius:999px;overflow:hidden}
+  .progress span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent3));transition:width .3s}
+  .hidden{display:none}
+  .result h2{font-size:clamp(24px,5vw,34px);margin:0 0 6px;letter-spacing:-.3px}
+  .result .lead{color:var(--muted);margin:0 0 20px;font-size:16px}
+  .res-card{background:linear-gradient(150deg,#f1f5fe,#f7f2ff);border:1px solid #e1e7f5;border-radius:18px;padding:20px;margin-bottom:14px}
+  .res-card h3{margin:0 0 6px;font-size:19px;color:var(--accent2)}
+  .res-card p{margin:0;font-size:15px;line-height:1.5;color:var(--ink)}
+  .res-card .prog{margin-top:10px;font-size:13px;color:var(--muted);font-weight:600}
+  .tie-note{text-align:center;color:var(--muted);font-size:14px;margin:14px 0 6px}
+  .restart{margin-top:24px;text-align:center}
+  .btn-restart{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#22d3a8,#4f6ef7);color:#fff;padding:15px 26px;font-size:17px;font-weight:700;border:none;border-radius:16px;cursor:pointer;box-shadow:0 10px 24px rgba(79,110,247,.28);transition:.15s}
+  .btn-restart:active{transform:scale(.96)}
+  footer{text-align:center;color:var(--muted);font-size:13px;margin-top:34px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="badge">14 вопросов · 5 вариантов</span>
+    <h1>Что мне интереснее?</h1>
+    <p class="sub">Выбирай то, что ближе именно тебе. В конце узнаешь направление, куда стоит посмотреть после школы.</p>
+  </header>
+
+  <div id="test" class="card">
+    <p class="qnum" id="qnum">Вопрос 1 из 14</p>
+    <p class="qtext" id="qtext"></p>
+    <div class="answers" id="answers"></div>
+    <div class="nav">
+      <button class="btn btn-back" id="backBtn" disabled>← Назад</button>
+      <button class="btn btn-next" id="nextBtn">Далее →</button>
+    </div>
+    <div class="progress"><span id="bar" style="width:7.14%"></span></div>
+  </div>
+
+  <div id="result" class="card hidden">
+    <h2 id="resTitle">Твой результат</h2>
+    <p class="lead" id="resLead"></p>
+    <div id="resCards"></div>
+    <p class="tie-note" id="tieNote"></p>
+    <div class="restart">
+      <button class="btn-restart" id="restartBtn">↺ Пройти заново</button>
+    </div>
+  </div>
+
+  <footer>Сделано для школьников · выбирай сердцем, цифры — просто подсказка</footer>
+</div>
+
+<script>
+const QUESTIONS = [
+{q:"Дома пропал интернет. Тебе интереснее:", a:["Понять, как сигнал вообще доходит до устройства","Написать скрипт, который всё перезагрузит сам","Проверить, не взломали ли сеть","Научить нейросеть предсказывать такие сбои","Посчитать, сколько провайдер недодаёт и выгодно ли менять тариф"]},
+{q:"Какой школьный предмет тебе ближе всего:", a:["Физика","Информатика, когда пишешь код","Логические задачи и шифры","Алгебра и теория вероятностей","Обществознание и экономика"]},
+{q:"Школе нужно приложение для расписания. Ты берёшь на себя:", a:["Подключение экранов и техники","Само приложение","Защиту от того, чтобы чужие не меняли расписание","«Умные» подсказки, как удобнее поставить замены","Сбор пожеланий учеников и учителей и составление задания"]},
+{q:"Твоя команда закончила большой проект. Чем ты будешь гордиться больше всего:", a:["Всё работает без сбоев даже при большой нагрузке и плохом интернете","У проекта удобный и понятный интерфейс, которым реально пользуются люди","Систему протестировали на взлом, и она выдержала все атаки","Алгоритм сам находит решения без ручных подсказок и инструкций","Проект окупился, привлёк аудиторию и помог компании вырасти"]},
+{q:"В соцсети произошла утечка паролей. Что зацепит тебя больше всего:", a:["Как устроены сервера и каналы связи","Как исправить код, чтобы такого не повторилось","Как утечку нашли и как её можно было предотвратить","Можно ли заранее ловить подозрительную активность алгоритмом","Сколько это стоило компании и как вернуть доверие"]},
+{q:"Свободный вечер. Что ты скорее откроешь:", a:["Видео о том, как устроена техника","Урок по программированию","Задачи на взлом и защиту или истории про хакеров","Видео про нейросети и математику","Разбор, как компания заработала миллион"]},
+{q:"Часами тебе не скучно:", a:["Разбираться в схемах и собирать устройства","Писать и отлаживать код","Искать слабые места в системе","Решать сложные математические задачи","Копаться в таблицах и искать закономерности в цифрах"]},
+{q:"Команда делает стартап. Ты хочешь быть:", a:["Инженером, который строит инфраструктуру","Разработчиком","Тем, кто отвечает за безопасность","Тем, кто придумывает «мозги» продукта","Тем, кто считает, что и кому продавать"]},
+{q:"Что тебе интереснее узнать о банках:", a:["Как работает связь в банкомате","Как устроено приложение банка","Как банк защищает деньги клиентов","Как банк решает, дать ли тебе кредит","Как банк зарабатывает и куда вкладывает деньги"]},
+{q:"Тебе дали огромную таблицу с данными. Ты:", a:["Спрашиваешь, с каких датчиков и устройств эти данные приходят","Думаешь, как хранить их в базе и показать на удобном сайте","Проверяешь, не подменили ли данные","Ищешь модель, которая найдёт в них закономерность","Строишь графики и делаешь выводы для руководителя"]},
+{q:"Как ты относишься к математике:", a:["Пригодится, если связана с физикой и техникой","Нормально, лишь бы её было не больше, чем нужно для кода","Люблю логику и шифры","Люблю математику саму по себе","Достаточно, чтобы считать и разбираться в цифрах"]},
+{q:"Какая фраза про тебя:", a:["«хочу, чтобы всё работало надёжно»","«хочу, чтобы было удобно»","«хочу, чтобы было безопасно»","«хочу понять, как это устроено внутри»","«хочу, чтобы это приносило пользу»"]},
+{q:"Какая задача звучит интереснее:", a:["Наладить связь в труднодоступном месте","Сделать рабочий сайт за выходные","Найти ошибку, которую никто не заметил","Научить компьютер отличать кошку от собаки","Понять, почему у магазина упали продажи"]},
+{q:"Через 10 лет ты хочешь:", a:["Быть сильным инженером","Руководить разработкой продукта","Быть специалистом, которого зовут, когда случилась беда","Делать то, что пока не умеет ни одна нейросеть","Руководить IT-продуктом или командой аналитиков"]}
+];
+
+const RESULTS = {
+  A:{title:"Связь и техника",text:"Информационные системы и технологии. Интерес к устройствам, сетям, сигналам и надёжной технической инфраструктуре."},
+  B:{title:"Разработка",text:"Информационные системы и технологии; ПМИ «Информатика и программирование»; МОАИС «Базы данных и интернет-приложения». Интерес к созданию программ, сайтов, приложений и работе с базами данных."},
+  C:{title:"Безопасность",text:"Информационная безопасность; Компьютерная безопасность. Интерес к защите информации, поиску уязвимостей и предотвращению атак."},
+  D:{title:"ИИ и математика",text:"ПМИ «ИИ и анализ данных»; Программная инженерия в ИИ. Интерес к математике, алгоритмам, нейросетям и интеллектуальным моделям."},
+  E:{title:"Бизнес-аналитика",text:"Цифровая бизнес-аналитика. Интерес к анализу данных, экономике, поиску закономерностей и решениям для бизнеса."}
+};
+
+const LETTERS = ["A","B","C","D","E"];
+let idx = 0, answers = new Array(QUESTIONS.length).fill(null);
+
+const testEl = document.getElementById("test");
+const resEl = document.getElementById("result");
+const qnum = document.getElementById("qnum");
+const qtext = document.getElementById("qtext");
+const answersBox = document.getElementById("answers");
+const backBtn = document.getElementById("backBtn");
+const nextBtn = document.getElementById("nextBtn");
+const bar = document.getElementById("bar");
+const resTitle = document.getElementById("resTitle");
+const resLead = document.getElementById("resLead");
+const resCards = document.getElementById("resCards");
+const tieNote = document.getElementById("tieNote");
+
+function renderQuestion(){
+  qnum.textContent = "Вопрос " + (idx+1) + " из " + QUESTIONS.length;
+  qtext.textContent = QUESTIONS[idx].q;
+  answersBox.innerHTML = "";
+  QUESTIONS[idx].a.forEach(function(txt, i){
+    const btn = document.createElement("button");
+    btn.className = "opt" + (answers[idx] === i ? " selected" : "");
+    btn.innerHTML = '<span class="letter">' + LETTERS[i] + "</span><span class=\"body\">" + txt + "</span>";
+    btn.onclick = function(){ answers[idx] = i; renderQuestion(); updateNav(); };
+    answersBox.appendChild(btn);
+  });
+  updateNav();
+  bar.style.width = ((idx+1)/QUESTIONS.length*100) + "%";
+}
+
+function updateNav(){
+  backBtn.disabled = idx === 0;
+  if(idx === QUESTIONS.length-1){
+    nextBtn.textContent = "Узнать результат";
+    nextBtn.disabled = answers[idx] === null;
+  } else {
+    nextBtn.textContent = "Далее →";
+    nextBtn.disabled = answers[idx] === null;
+  }
+}
+
+backBtn.onclick = function(){ if(idx > 0){ idx--; renderQuestion(); } };
+nextBtn.onclick = function(){
+  if(answers[idx] === null) return;
+  if(idx === QUESTIONS.length-1){ showResult(); }
+  else { idx++; renderQuestion(); }
+};
+
+function countScores(){
+  const s = {A:0,B:0,C:0,D:0,E:0};
+  answers.forEach(function(a, i){ if(a !== null) s[LETTERS[a]]++; });
+  return s;
+}
+
+function showResult(){
+  const s = countScores();
+  const max = Math.max.apply(null, LETTERS.map(function(l){ return s[l]; }));
+  const leaders = LETTERS.filter(function(l){ return s[l] === max; });
+
+  testEl.classList.add("hidden");
+  resEl.classList.remove("hidden");
+  resCards.innerHTML = "";
+
+  if(leaders.length === 1){
+    const l = leaders[0];
+    resTitle.textContent = RESULTS[l].title;
+    resLead.textContent = "Больше всего ответов — буква " + l + ". Вот твоё направление:";
+    const card = document.createElement("div");
+    card.className = "res-card";
+    card.innerHTML = "<h3>" + RESULTS[l].title + "</h3><p>" + RESULTS[l].text + "</p><p class=\"prog\">Набрано: " + max + " из " + QUESTIONS.length + " ответов</p>";
+    resCards.appendChild(card);
+    tieNote.textContent = "";
+  } else {
+    resTitle.textContent = "Твои направления:";
+    resLead.textContent = "Сразу несколько направлений набрали одинаково много голосов — " + max + " из " + QUESTIONS.length + ". Посмотри все, они тебе одинаково близки.";
+    leaders.forEach(function(l){
+      const card = document.createElement("div");
+      card.className = "res-card";
+      card.innerHTML = "<h3>" + l + ". " + RESULTS[l].title + "</h3><p>" + RESULTS[l].text + "</p><p class=\"prog\">Набрано: " + max + " ответов</p>";
+      resCards.appendChild(card);
+    });
+    tieNote.textContent = "Если хочется одного ответа — пройди тест ещё раз и выбирай чуть смелее.";
+  }
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+document.getElementById("restartBtn").onclick = function(){
+  idx = 0; answers = new Array(QUESTIONS.length).fill(null);
+  resEl.classList.add("hidden");
+  testEl.classList.remove("hidden");
+  renderQuestion();
+  window.scrollTo({top:0, behavior:"smooth"});
+};
+
+renderQuestion();
+</script>
+</body>
+</html>
